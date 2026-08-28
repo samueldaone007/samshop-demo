@@ -1,0 +1,90 @@
+{% extends "shop/base.html" %}
+
+{% block content %}
+<section class="detail">
+  <div class="detail-media">
+    <div class="swatch big">{{ product.name }}</div>
+  </div>
+
+  <div class="detail-body">
+    <div class="card-sku">{{ product.sku }}</div>
+    <h1 class="serif">{{ product.name }}</h1>
+    <div class="detail-price">${{ product.price }}</div>
+
+    {% if product.description %}
+      <p class="detail-desc">{{ product.description }}</p>
+    {% endif %}
+
+    <div class="ledger-detail">
+      <div><span>Fabric</span><span>{{ product.fabric }}</span></div>
+      <div><span>Cut</span><span>{{ product.construction_note }}</span></div>
+      {% if product.fit_note %}<div><span>Fit note</span><span>{{ product.fit_note }}</span></div>{% endif %}
+    </div>
+
+    {% if product.is_sold_out %}
+      <p class="sold-out-note">Sold out for tonight. Check back tomorrow.</p>
+    {% else %}
+      <form id="addForm">
+        {% csrf_token %}
+        <div class="size-select">
+          <span class="size-label">Size</span>
+          <div class="size-options">
+            {% for variant in product.variants.all %}
+              <button type="button"
+                class="size-btn {% if variant.stock == 0 %}disabled{% endif %}"
+                data-variant-id="{{ variant.id }}"
+                {% if variant.stock == 0 %}disabled{% endif %}>
+                {{ variant.size }}
+              </button>
+            {% endfor %}
+          </div>
+        </div>
+        <button type="submit" class="hero-cta add-to-cart-btn" id="submitAdd" disabled>Add to cart</button>
+      </form>
+    {% endif %}
+
+    <a href="{% url 'shop:product_list' %}" class="back-link">&larr; Back to tonight's stock</a>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function() {
+  const form = document.getElementById('addForm');
+  if (!form) return;
+  let selectedVariant = null;
+  const submitBtn = document.getElementById('submitAdd');
+
+  document.querySelectorAll('.size-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      if (btn.disabled) return;
+      document.querySelectorAll('.size-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      selectedVariant = btn.dataset.variantId;
+      submitBtn.disabled = false;
+    });
+  });
+
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+    if (!selectedVariant) return;
+    const url = `/cart/add/${selectedVariant}/`;
+    const formData = new FormData(form);
+    fetch(url, {
+      method: 'POST',
+      headers: { 'X-Requested-With': 'XMLHttpRequest' },
+      body: formData,
+    })
+    .then(r => r.json())
+    .then(data => {
+      if (data.ok) {
+        SamsCart.setBadge(data.cart_count, data.cart_total);
+        SamsCart.refresh();
+        SamsCart.open();
+      }
+    });
+  });
+})();
+</script>
+{% endblock %}

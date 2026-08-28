@@ -1,0 +1,58 @@
+{% extends "shop/base.html" %}
+
+{% block content %}
+<section class="hero">
+  <h1>Clothes sold<br>the way the <em>market</em><br>sells everything.</h1>
+  <p class="hero-sub">No seasons, no drops calendar. Just tonight's stock, priced fair, gone when it's gone. Come back tomorrow for something else.</p>
+  <a href="#stock" class="hero-cta">See tonight's stock &rarr;</a>
+  <div class="hero-stamp">Est.<strong>Stall 14</strong>since 2019</div>
+</section>
+
+<section class="stock" id="stock">
+  <div class="stock-head">
+    <h2>Tonight's Stock</h2>
+    <div class="stock-tally">Items out tonight: <strong>{{ products|length }}</strong></div>
+  </div>
+
+  <div class="filters">
+    <a href="{% url 'shop:product_list' %}#stock" class="filter-btn {% if active_category == 'all' %}active{% endif %}">All</a>
+    {% for cat in categories %}
+      <a href="?category={{ cat.slug }}#stock" class="filter-btn {% if active_category == cat.slug %}active{% endif %}">{{ cat.name }}</a>
+    {% endfor %}
+  </div>
+
+  <div class="grid">
+    {% for product in products %}
+    <div class="card">
+      <a href="{{ product.get_absolute_url }}" class="card-media-link">
+        <div class="card-media">
+          <div class="swatch">{{ product.name }}</div>
+          {% if product.is_sold_out %}
+            <div class="card-tag sold-out">Sold out</div>
+          {% elif product.is_low_stock %}
+            <div class="card-tag low">{{ product.total_stock }} left</div>
+          {% else %}
+            <div class="card-tag">{{ product.total_stock }} in stock</div>
+          {% endif %}
+          <div class="card-flip">
+            <div><span>Fabric</span><span>{{ product.fabric }}</span></div>
+            <div><span>Cut</span><span>{{ product.construction_note }}</span></div>
+            {% if product.fit_note %}<div><span>Note</span><span>{{ product.fit_note }}</span></div>{% endif %}
+          </div>
+        </div>
+      </a>
+      <div class="card-body">
+        <div class="card-sku">{{ product.sku }}</div>
+        <h3 class="card-name"><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
+        <div class="card-price-row">
+          <span class="card-price">${{ product.price }}</span>
+          <a href="{{ product.get_absolute_url }}" class="add-btn">View</a>
+        </div>
+      </div>
+    </div>
+    {% empty %}
+    <p class="empty-note">Nothing in this section tonight — check back tomorrow.</p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

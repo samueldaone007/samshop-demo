@@ -1,0 +1,28 @@
+{% extends "shop/base.html" %}
+
+{% block content %}
+<section class="page-cart">
+  <div class="tear-receipt">
+    <h1 class="serif">Sold.</h1>
+    <div class="drawer-sub">Order {{ order.reference }} &middot; {{ order.created_at|date:"M j, g:i A" }}</div>
+
+    <div class="full-receipt">
+      {% for item in order.items.all %}
+      <div class="receipt-line full">
+        <div>
+          <div class="name">{{ item.product_name }}</div>
+          <div class="meta">{{ item.sku }} &middot; Size {{ item.size }} &middot; Qty {{ item.quantity }}</div>
+        </div>
+        <div class="price">${{ item.price }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="cart-total-row">
+      <span>Total settled</span>
+      <span class="num">${{ order.total }}</span>
+    </div>
+    <p class="drawer-note">&mdash; thank you, come back tomorrow &mdash;</p>
+    <a href="{% url 'shop:product_list' %}" class="hero-cta">Back to tonight's stock &rarr;</a>
+  </div>
+</section>
+{% endblock %}

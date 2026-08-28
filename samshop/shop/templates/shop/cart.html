@@ -1,0 +1,35 @@
+{% extends "shop/base.html" %}
+
+{% block content %}
+<section class="page-cart">
+  <h1 class="serif">Your Receipt</h1>
+
+  {% if cart.items.all %}
+    <div class="full-receipt">
+      {% for item in cart.items.all %}
+      <div class="receipt-line full">
+        <div>
+          <div class="name">{{ item.variant.product.name }}</div>
+          <div class="meta">{{ item.variant.product.sku }} &middot; Size {{ item.variant.size }} &middot; Qty {{ item.quantity }}</div>
+        </div>
+        <div class="line-right">
+          <div class="price">${{ item.line_total }}</div>
+          <form method="post" action="{% url 'shop:remove_from_cart' item.id %}" class="inline-form">
+            {% csrf_token %}
+            <button type="submit" class="remove-line">remove</button>
+          </form>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <div class="cart-total-row">
+      <span>Total</span>
+      <span class="num">${{ cart.total }}</span>
+    </div>
+    <a href="{% url 'shop:checkout' %}" class="hero-cta">Settle Up &rarr;</a>
+  {% else %}
+    <p class="empty-note">Nothing on the receipt yet.</p>
+    <a href="{% url 'shop:product_list' %}" class="hero-cta">Browse tonight's stock &rarr;</a>
+  {% endif %}
+</section>
+{% endblock %}

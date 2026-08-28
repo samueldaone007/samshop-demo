@@ -1,0 +1,33 @@
+{% extends "shop/base.html" %}
+
+{% block content %}
+<section class="page-cart">
+  <h1 class="serif">Settle Up</h1>
+
+  <div class="full-receipt">
+    {% for item in cart.items.all %}
+    <div class="receipt-line full">
+      <div>
+        <div class="name">{{ item.variant.product.name }}</div>
+        <div class="meta">{{ item.variant.product.sku }} &middot; Size {{ item.variant.size }} &middot; Qty {{ item.quantity }}</div>
+      </div>
+      <div class="price">${{ item.line_total }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  <div class="cart-total-row">
+    <span>Total</span>
+    <span class="num">${{ cart.total }}</span>
+  </div>
+
+  <form method="post" class="ledger-form">
+    {% csrf_token %}
+    <label>
+      <span>Email for the receipt</span>
+      <input type="email" name="email" value="{{ user.email }}" required>
+    </label>
+    <button type="submit" class="hero-cta">Confirm &amp; settle up &rarr;</button>
+  </form>
+  <p class="checkout-note">This is a demo checkout — no payment is actually processed.</p>
+</section>
+{% endblock %}
